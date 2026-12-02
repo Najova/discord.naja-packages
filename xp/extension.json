@@ -1,0 +1,22 @@
+{
+  "id": "discord/xp",
+  "name": "xp",
+  "title": "XP and levels",
+  "version": "0.0.2",
+  "description": "Levels from chatting: XP per message, level-up messages, role rewards and /rank.",
+  "licence": "Apache-2.0",
+  "entry": "main.naja",
+  "requires": {
+    "discord": ">=0.0.7"
+  },
+  "adds": [
+    "xpOf",
+    "level",
+    "xpStats",
+    "giveXp",
+    "levelReward"
+  ],
+  "ide": {
+    "panel": "ide/panel.json"
+  }
+}

@@ -1,0 +1,207 @@
+$-- xp: levels from chatting. Add $use[discord/xp] to a bot; people get XP for their messages and go up levels.
+$--   $call[xp.setup;$table[min;15;max;25;wait;60;announce;yes;channel;""]]   how much XP a message gives, seconds between counted messages, level-up message (and where)
+$--   $call[xp.reward;5;Regular]        the role "Regular" at level 5
+$--   $call[xp.rankCommand]             adds /rank (yours, or another member's)
+$--   $call[xp.stats;where;person]      a table: xp, level, into (XP into this level), need (XP this level takes)
+$--   $call[xp.give;where;amount;person] gives XP (or takes it, below 0), with level-ups
+$-- The XP of each member is kept as their member variables xp and xpAt (discord-variables.json).
+$use[discord]
+$let[settings;$table[min;15;max;25;wait;60;announce;yes;channel;""]]
+$let[rewards;$table[]]
+$let[ranked;no]
+$private[settings;rewards;ranked;whereFor;numberOr;levelUp]
+
+$-- How much XP a message gives (min, max), seconds between counted messages (wait), and the level-up message (announce, channel).
+$-- usage: $call[xp.setup;$table[min;15;max;25;wait;60;announce;yes;channel;""]]
+$function[setup;options]
+  $each[key;value;$get[options]]
+    $setProperty[$get[settings];$get[key];$get[value]]
+  $endeach
+$endfunction
+$-- A role (by its name) that members get at a level.
+$-- usage: $call[xp.reward;5;Regular]
+$function[reward;level;role]
+  $setProperty[$get[rewards];$text[$get[level]];$get[role]]
+$endfunction
+
+$-- The XP a level takes to finish (5 L² + 50 L + 100).
+$function[need;level]
+  $return[5 * $get[level] * $get[level] + 50 * $get[level] + 100]
+$endfunction
+$-- The level of a total XP.
+$function[levelOf;total]
+  $let[level;0]
+  $let[left;$get[total]]
+  $while[$get[left] >= $call[need;$get[level]]]
+    $set[left;$get[left] - $call[need;$get[level]]]
+    $set[level;$get[level] + 1]
+  $endwhile
+  $return[$table[level;$get[level];into;$get[left];need;$call[need;$get[level]]]]
+$endfunction
+
+$function[numberOr;value;fallback]
+  $let[n;$number[$get[value]]]
+  $if[$get[n] == nil]
+    $return[$get[fallback]]
+  $endif
+  $return[$get[n]]
+$endfunction
+$-- an event, or an event and another person's id
+$function[whereFor;where;person]
+  $if[$get[person] == nil]
+    $return[$get[where]]
+  $endif
+  $if[$get[person] == ""]
+    $return[$get[where]]
+  $endif
+  $return[$table[ref;$get[where.ref];user;$text[$get[person]]]]
+$endfunction
+
+$-- A table about a member: xp, level, into (XP into this level) and need (XP this level takes).
+$function[stats;where;person]
+  $let[w;$call[whereFor;$get[where];$get[person]]]
+  $let[total;$call[numberOr;$call[discord.getVar;member;xp;$get[w]];0]]
+  $let[l;$call[levelOf;$get[total]]]
+  $return[$table[xp;$get[total];level;$get[l.level];into;$get[l.into];need;$get[l.need]]]
+$endfunction
+
+$-- Gives XP (or takes it, below 0), with level-ups.
+$function[give;where;amount;person]
+  $let[w;$call[whereFor;$get[where];$get[person]]]
+  $let[before;$call[stats;$get[where];$get[person]]]
+  $let[total;$max[0;$get[before.xp] + $get[amount]]]
+  $call[discord.setVar;member;xp;$get[total];$get[w]]
+  $let[after;$call[levelOf;$get[total]]]
+  $if[$get[after.level] > $get[before.level]]
+    $call[levelUp;$get[where];$get[person];$get[after.level]]
+  $endif
+  $return[$get[after.level]]
+$endfunction
+
+$function[levelUp;where;person;level]
+  $let[id;$get[person]]
+  $if[$get[id] == nil]
+    $set[id;$get[where.user.id]]
+  $endif
+  $let[role;$getProperty[$get[rewards];$text[$get[level]]]]
+  $if[$get[role] != nil]
+    $try
+      $call[discord.addRole;$get[where];$get[id];$get[role]]
+    $catch[e]
+      $print[xp: the role $get[role] could not be given: $get[e]]
+      $set[role;nil]
+    $endtry
+  $endif
+  $if[$get[settings.announce] == "yes"]
+    $let[text;$format[<@{1}> is now level {2}!;$get[id];$get[level]]]
+    $if[$get[role] != nil]
+      $set[text;$format[{1} They get the {2} role.;$get[text];$get[role]]]
+    $endif
+    $if[$get[settings.channel] == ""]
+      $call[discord.send;$get[where];$get[text]]
+    $else
+      $call[discord.send;$get[settings.channel];$get[text]]
+    $endif
+  $endif
+$endfunction
+
+$-- Adds /rank (yours, or another member's).
+$function[rankCommand]
+  $set[ranked;yes]
+  $call[discord.slash;rank;Your level and XP (or another member's);member:user?]
+$endfunction
+
+$-- every message that is not a command counts, once in a while (settings.wait seconds)
+$on[discord.Message;msg]
+  $if[$get[msg.command] == ""]
+    $if[$get[msg.server] != nil]
+      $let[at;$call[numberOr;$call[discord.getVar;member;xpAt;$get[msg]];0]]
+      $if[$now - $get[at] >= $get[settings.wait]]
+        $call[discord.setVar;member;xpAt;$now;$get[msg]]
+        $call[give;$get[msg];$random[$get[settings.min];$get[settings.max]]]
+      $endif
+    $endif
+  $endif
+$endon
+
+$on[discord.Slash;cmd]
+  $if[$get[ranked] == "yes"]
+    $if[$get[cmd.name] == "rank"]
+      $let[who;$get[cmd.options.member]]
+      $if[$get[who] == nil]
+        $set[who;$get[cmd.user.id]]
+      $endif
+      $let[r;$call[stats;$get[cmd];$get[who]]]
+      $let[p;$call[discord.user;$get[who];$get[cmd]]]
+      $call[discord.reply;$get[cmd];$call[discord.embed;$format[{1}: level {2};$get[p.nick];$get[r.level]];$format[{1} / {2} XP to level {3} ({4} XP in all);$get[r.into];$get[r.need];$get[r.level] + 1;$get[r.xp]];#5865f2]]
+    $endif
+  $endif
+$endon
+
+$-- 0.0.2: switched on for a project (Packages page in Najova IDE), xp adds these names to
+$-- discord, so $use[discord] alone gives them, and takes its settings from the Packages page (DISCORD_XP_* when the bot runs).
+$private[ev;fromEnv]
+$function[ev;what;person]
+  $let[c;$context]
+  $if[$type[$get[c]] != "table"]
+    $error[\$$get[what] works inside a \$slash, \$prefix or \$event block.]
+  $endif
+  $return[$get[c.event]]
+$endfunction
+$-- The XP of the person of the command or event (or the member whose id is given).
+$-- usage: $xpOf or $xpOf[person]
+$function[xpOf;person]
+  $let[s;$call[stats;$ev[xpOf];$get[person]]]
+  $return[$get[s.xp]]
+$endfunction
+$-- The level of the person of the command or event (or the member whose id is given).
+$-- usage: $level or $level[person]
+$function[level;person]
+  $let[s;$call[stats;$ev[level];$get[person]]]
+  $return[$get[s.level]]
+$endfunction
+$-- A table about a member: xp, level, into (XP into this level) and need (XP this level takes).
+$-- usage: $xpStats or $xpStats[person]
+$function[xpStats;person]
+  $return[$call[stats;$ev[xpStats];$get[person]]]
+$endfunction
+$-- Gives XP to the person of the command or event (or the member whose id is given); below 0 takes it away. Gives the new level.
+$-- usage: $giveXp[50] or $giveXp[50;person]
+$function[giveXp;amount;person]
+  $return[$call[give;$ev[giveXp];$number[$get[amount]];$get[person]]]
+$endfunction
+$-- A role (by its name) members get at a level, besides the ones on the Packages page.
+$-- usage: $levelReward[5;Regular]
+$function[levelReward;level;role]
+  $call[reward;$get[level];$get[role]]
+$endfunction
+
+$-- The Packages page's settings, when they are set (old projects that call xp.setup keep theirs).
+$function[fromEnv;name;key]
+  $let[v;$env[$get[name]]]
+  $if[$get[v] != nil]
+    $if[$trim[$get[v]] != ""]
+      $setProperty[$get[settings];$get[key];$trim[$get[v]]]
+    $endif
+  $endif
+$endfunction
+$fromEnv[DISCORD_XP_MIN;min]
+$fromEnv[DISCORD_XP_MAX;max]
+$fromEnv[DISCORD_XP_WAIT;wait]
+$fromEnv[DISCORD_XP_ANNOUNCE;announce]
+$fromEnv[DISCORD_XP_CHANNEL;channel]
+$setProperty[$get[settings];min;$numberOr[$get[settings.min];15]]
+$setProperty[$get[settings];max;$numberOr[$get[settings.max];25]]
+$setProperty[$get[settings];wait;$numberOr[$get[settings.wait];60]]
+$-- rewards as "5:Regular, 10:Veteran"
+$if[$env[DISCORD_XP_REWARDS] != nil]
+  $each[pair;$split[$env[DISCORD_XP_REWARDS];,]]
+    $let[bits;$split[$get[pair];:]]
+    $if[$count[$get[bits]] == 2]
+      $call[reward;$trim[$item[$get[bits];1]];$trim[$item[$get[bits];2]]]
+    $endif
+  $endeach
+$endif
+$if[$lower[$text[$env[DISCORD_XP_RANK]]] == "yes"]
+  $call[rankCommand]
+$endif

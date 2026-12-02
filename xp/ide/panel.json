@@ -1,0 +1,11 @@
+{
+  "fields": [
+    { "id": "min", "label": "XP a message gives, at least", "env": "DISCORD_XP_MIN", "kind": "text", "placeholder": "15" },
+    { "id": "max", "label": "XP a message gives, at most", "env": "DISCORD_XP_MAX", "kind": "text", "placeholder": "25" },
+    { "id": "wait", "label": "Seconds between counted messages", "env": "DISCORD_XP_WAIT", "kind": "text", "placeholder": "60", "help": "A person's messages count for XP at most once in this many seconds." },
+    { "id": "announce", "label": "Level-up message", "env": "DISCORD_XP_ANNOUNCE", "kind": "text", "placeholder": "yes", "help": "yes or no." },
+    { "id": "channel", "label": "Level-up channel id", "env": "DISCORD_XP_CHANNEL", "kind": "id", "placeholder": "where it happened", "help": "Empty: the message goes where the level was reached. In Discord: right-click the channel > Copy Channel ID." },
+    { "id": "rewards", "label": "Role rewards", "env": "DISCORD_XP_REWARDS", "kind": "text", "placeholder": "5:Regular, 10:Veteran", "help": "level:role name, separated by commas. The bot needs Manage Roles and its role above these." },
+    { "id": "rank", "label": "/rank command", "env": "DISCORD_XP_RANK", "kind": "text", "placeholder": "yes", "help": "yes adds /rank (your level, or another member's)." }
+  ]
+}

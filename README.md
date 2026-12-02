@@ -1,0 +1,37 @@
+# discord.naja-packages
+
+Packages for [discord.naja](https://github.com/Najova/discord.naja), the extension for writing Discord bots in [Najova](https://najova.com). Each folder here is one package with its own README and licence.
+
+| Package | What it adds |
+|---|---|
+| `xp` | XP and levels from chatting, level-up messages, role rewards and a /rank command |
+| `moderation` | /warn, /warnings, /timeout and /clearwarnings for moderators, with a log channel |
+| `canvas` | Welcome and rank cards as pictures (run `npm install` in its folder first) |
+| `nhs` | Helpers for bots on Nylon Hosting: credits, stored values and logs |
+
+## Using a package
+
+Copy the package's folder into the `packages` folder of the discord extension, then switch it on in your project's `config.NAIL`:
+
+```
+extensions:
+  discord:
+    packages:
+      xp: true
+```
+
+With it switched on, `$use[discord]` is enough: the names the package adds (`$xpOf`, `$giveXp` and so on) work in every file of the bot. In Najova IDE you can do the same from Home > Packages, where each package's settings are too.
+
+Two packages that add the same name can't both be on. The run stops and names both of them.
+
+## Making your own
+
+A package is a folder with an `extension.json`, a `main.naja` and a README. The [discord.naja README](https://github.com/Najova/discord.naja#making-a-package) explains each file. The four packages here are small enough to copy from.
+
+## Checking
+
+`node check/packages.mjs` runs a bot with each package on a pretend Discord server, without touching the network. It needs Najova (`NAJOVA_EXE`, or `naja` on the PATH) and a copy of discord.naja next to this folder (or its path in `DISCORD_NAJA`).
+
+## Licence
+
+Apache-2.0 (see `LICENSE`). The fonts in `canvas/fonts` are under the SIL Open Font License, with their licence files beside them.

@@ -1,0 +1,19 @@
+{
+  "id": "discord/nhs",
+  "name": "nhs",
+  "title": "Nylon Hosting",
+  "version": "0.0.2",
+  "description": "For bots hosted on Nylon Hosting: is it hosted, NHS Credits left, values kept across restarts, and a log line.",
+  "licence": "Apache-2.0",
+  "entry": "main.naja",
+  "requires": {
+    "discord": ">=0.0.7"
+  },
+  "adds": [
+    "nhsHosted",
+    "nhsCredits",
+    "nhsKeep",
+    "nhsRead",
+    "nhsLog"
+  ]
+}

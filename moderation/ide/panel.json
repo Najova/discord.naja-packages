@@ -1,0 +1,8 @@
+{
+  "fields": [
+    { "id": "log", "label": "Log channel id", "env": "DISCORD_MOD_LOG", "kind": "id", "placeholder": "no log", "help": "Warnings and timeouts are written here. In Discord: right-click the channel > Copy Channel ID." },
+    { "id": "timeoutAt", "label": "Timeout after this many warnings", "env": "DISCORD_MOD_TIMEOUT_AT", "kind": "text", "placeholder": "3", "help": "0 = never." },
+    { "id": "timeoutMinutes", "label": "Timeout length (minutes)", "env": "DISCORD_MOD_TIMEOUT_MINUTES", "kind": "text", "placeholder": "60" },
+    { "id": "commands", "label": "Slash commands", "env": "DISCORD_MOD_COMMANDS", "kind": "text", "placeholder": "yes", "help": "yes adds /warn, /warnings, /timeout and /clearwarnings (only for people who may time members out)." }
+  ]
+}

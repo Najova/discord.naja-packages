@@ -1,0 +1,58 @@
+$-- nhs: for bots on Nylon Hosting. Add $use[discord/nhs], then:
+$--   $call[nhs.hosted]             yes on Nylon Hosting, no on your PC
+$--   $call[nhs.credits]            NHS Credits left, or nil on your PC
+$--   $call[nhs.keep;name;value]     keeps a value across restarts and new uploads (nil removes it)
+$--   $call[nhs.read;name]          the value, or nil
+$--   $call[nhs.log;text]           a line in the bot's log
+$-- Hosting itself is a button in the Bot tab, not script code, so a script can't spend credits.
+$use[discord]
+
+$-- yes on Nylon Hosting, no on your PC.
+$function[hosted]
+  $return[$call[discord.part;nhs;hosted]]
+$endfunction
+$-- The NHS Credits left, or nil on your PC.
+$function[credits]
+  $return[$call[discord.part;nhs;credits]]
+$endfunction
+$-- A value kept with keep, or nil.
+$function[read;name]
+  $return[$call[discord.part;nhs;get;$get[name]]]
+$endfunction
+$-- Keeps a value across restarts and new uploads (nil removes it).
+$function[keep;name;value]
+  $return[$call[discord.part;nhs;set;$get[name];$get[value]]]
+$endfunction
+$-- A line in the bot's log.
+$function[log;text]
+  $return[$call[discord.part;nhs;log;$get[text]]]
+$endfunction
+
+$-- 0.0.2: switched on for a project (Packages page in Najova IDE), nhs adds these names
+$-- to discord, so $use[discord] alone gives them.
+
+$-- yes on Nylon Hosting, no on your PC.
+$-- usage: $nhsHosted
+$function[nhsHosted]
+  $return[$call[hosted]]
+$endfunction
+$-- The NHS Credits left, or nil on your PC.
+$-- usage: $nhsCredits
+$function[nhsCredits]
+  $return[$call[credits]]
+$endfunction
+$-- Keeps a value across restarts and new uploads (nil removes it).
+$-- usage: $nhsKeep[name;value]
+$function[nhsKeep;name;value]
+  $return[$call[keep;$get[name];$get[value]]]
+$endfunction
+$-- A value kept with $nhsKeep, or nil.
+$-- usage: $nhsRead[name]
+$function[nhsRead;name]
+  $return[$call[read;$get[name]]]
+$endfunction
+$-- A line in the bot's log.
+$-- usage: $nhsLog[text]
+$function[nhsLog;text]
+  $return[$call[log;$get[text]]]
+$endfunction

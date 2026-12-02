@@ -1,0 +1,6 @@
+{
+  "fields": [
+    { "id": "colour", "label": "Card colour", "env": "DISCORD_CANVAS_COLOUR", "kind": "text", "placeholder": "#5865f2" },
+    { "id": "background", "label": "Card background", "env": "DISCORD_CANVAS_BACKGROUND", "kind": "text", "placeholder": "#1e1f22" }
+  ]
+}

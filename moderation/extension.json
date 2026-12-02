@@ -1,0 +1,22 @@
+{
+  "id": "discord/moderation",
+  "name": "moderation",
+  "title": "Moderation",
+  "version": "0.0.2",
+  "description": "Warnings, timeouts and a log channel: /warn, /warnings, /timeout and /clearwarnings for moderators.",
+  "licence": "Apache-2.0",
+  "entry": "main.naja",
+  "requires": {
+    "discord": ">=0.0.7"
+  },
+  "adds": [
+    "warnMember",
+    "warningsOf",
+    "clearWarnings",
+    "timeoutMember",
+    "modLog"
+  ],
+  "ide": {
+    "panel": "ide/panel.json"
+  }
+}

@@ -1,0 +1,53 @@
+$-- canvas: picture cards for a bot. Add $use[discord/canvas], then:
+$--   $let[card;$call[canvas.welcome;where;person;options]]   a welcome card (a PNG file in discord-cards/)
+$--   $let[card;$call[canvas.rank;where;person;stats;options]]   a rank card; stats is a table with level, into and need (xp.stats gives one)
+$--   $call[discord.reply;$get[cmd];$table[files;$list[$get[card]]]]   sends it
+$-- options: colour (#5865f2), background (#1e1f22), title and text. person: an id, or nil for the person of the event.
+$use[discord]
+
+$-- A welcome card for a person (nil: the person of the event), as a PNG file in discord-cards/. options: colour, background, title and text.
+$-- usage: $call[canvas.welcome;where;person;options]
+$function[welcome;where;person;options]
+  $return[$call[discord.part;canvas;welcome;$get[where];$get[person];$get[options]]]
+$endfunction
+$-- A rank card: stats is a table with level, into and need ($call[xp.stats] gives one). options as for welcome.
+$-- usage: $call[canvas.rank;where;person;stats;options]
+$function[rank;where;person;stats;options]
+  $return[$call[discord.part;canvas;rank;$get[where];$get[person];$get[stats];$get[options]]]
+$endfunction
+
+$-- 0.0.2: switched on for a project (Packages page in Najova IDE), canvas adds these
+$-- names to discord, so $use[discord] alone gives them. The default colours come from the Packages page (DISCORD_CANVAS_*).
+$private[ev;opts]
+$function[ev;what]
+  $let[c;$context]
+  $if[$type[$get[c]] != "table"]
+    $error[\$$get[what] works inside a \$slash, \$prefix or \$event block.]
+  $endif
+  $return[$get[c.event]]
+$endfunction
+$function[opts;options]
+  $let[o;$table[]]
+  $if[$env[DISCORD_CANVAS_COLOUR] != nil]
+    $setProperty[$get[o];colour;$trim[$env[DISCORD_CANVAS_COLOUR]]]
+  $endif
+  $if[$env[DISCORD_CANVAS_BACKGROUND] != nil]
+    $setProperty[$get[o];background;$trim[$env[DISCORD_CANVAS_BACKGROUND]]]
+  $endif
+  $if[$type[$get[options]] == "table"]
+    $each[key;value;$get[options]]
+      $setProperty[$get[o];$get[key];$get[value]]
+    $endeach
+  $endif
+  $return[$get[o]]
+$endfunction
+$-- A welcome card (a PNG file) for the person of the event, or the member whose id is given. options: colour, background, title, text.
+$-- usage: $welcomeCard or $welcomeCard[person;options]
+$function[welcomeCard;person;options]
+  $return[$call[welcome;$ev[welcomeCard];$get[person];$opts[$get[options]]]]
+$endfunction
+$-- A rank card (a PNG file); stats is a table with level, into and need ($xpStats gives one).
+$-- usage: $rankCard[stats] or $rankCard[stats;person;options]
+$function[rankCard;stats;person;options]
+  $return[$call[rank;$ev[rankCard];$get[person];$get[stats];$opts[$get[options]]]]
+$endfunction

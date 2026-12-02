@@ -1,0 +1,19 @@
+{
+  "id": "discord/canvas",
+  "name": "canvas",
+  "title": "Picture cards",
+  "version": "0.0.2",
+  "description": "Welcome and rank cards as pictures: the member's avatar, name and level, in your colours.",
+  "licence": "Apache-2.0",
+  "entry": "main.naja",
+  "requires": {
+    "discord": ">=0.0.7"
+  },
+  "adds": [
+    "welcomeCard",
+    "rankCard"
+  ],
+  "ide": {
+    "panel": "ide/panel.json"
+  }
+}

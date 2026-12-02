@@ -1,0 +1,191 @@
+$-- moderation: warnings, timeouts and a log channel. Add $use[discord/moderation] to a bot, then:
+$--   $call[moderation.setup;$table[log;"<channel id>";timeoutAt;3;timeoutMinutes;60]]   where to log, and an automatic timeout after that many warnings (0 = never)
+$--   $call[moderation.commands]   adds /warn, /warnings, /timeout and /clearwarnings (only for people who may time members out)
+$--   $call[moderation.warn;where;person;reason;by]   a warning from a script; gives the number of warnings
+$--   $call[moderation.timeout;where;person;minutes;reason;by]   0 minutes ends a timeout
+$-- Warnings are kept per member in the member variable warnings (a list of: reason, by, at).
+$use[discord]
+$let[settings;$table[log;"";timeoutAt;3;timeoutMinutes;60;permission;ModerateMembers]]
+$let[on;no]
+$private[settings;on;whereFor;listOf;say]
+
+$-- Where to log (the log channel id) and an automatic timeout after that many warnings (timeoutAt, 0 = never) for timeoutMinutes.
+$-- usage: $call[moderation.setup;$table[log;"<channel id>";timeoutAt;3;timeoutMinutes;60]]
+$function[setup;options]
+  $each[key;value;$get[options]]
+    $setProperty[$get[settings];$get[key];$get[value]]
+  $endeach
+$endfunction
+
+$function[whereFor;where;person]
+  $return[$table[ref;$get[where.ref];user;$text[$get[person]]]]
+$endfunction
+$function[listOf;value]
+  $if[$type[$get[value]] == "list"]
+    $return[$get[value]]
+  $endif
+  $return[$list[]]
+$endfunction
+$-- A line in the log channel (when there is one).
+$function[log;text]
+  $if[$get[settings.log] != ""]
+    $try
+      $call[discord.send;$get[settings.log];$get[text]]
+    $catch[e]
+      $print[moderation: the log channel could not be used: $get[e]]
+    $endtry
+  $endif
+$endfunction
+
+$-- A person's warnings: a list of tables with reason, by and at.
+$function[warnings;where;person]
+  $return[$call[listOf;$call[discord.getVar;member;warnings;$call[whereFor;$get[where];$get[person]]]]]
+$endfunction
+
+$-- Warns a person, logs it and gives the number of warnings they have; a timeout follows at the timeoutAt setting.
+$function[warn;where;person;reason;by]
+  $if[$get[reason] == nil]
+    $set[reason;no reason given]
+  $endif
+  $let[list;$call[warnings;$get[where];$get[person]]]
+  $add[$get[list];$table[reason;$get[reason];by;$text[$get[by]];at;$floor[$now]]]
+  $call[discord.setVar;member;warnings;$get[list];$call[whereFor;$get[where];$get[person]]]
+  $let[n;$count[$get[list]]]
+  $call[log;$format[⚠️ <@{1}> was warned by <@{2}> ({3}): {4};$get[person];$get[by];$format[warning {1};$get[n]];$get[reason]]]
+  $if[$get[settings.timeoutAt] > 0]
+    $if[$get[n] >= $get[settings.timeoutAt]]
+      $call[timeout;$get[where];$get[person];$get[settings.timeoutMinutes];$format[{1} warnings;$get[n]];$get[by]]
+    $endif
+  $endif
+  $return[$get[n]]
+$endfunction
+
+$-- Clears a person's warnings and logs it.
+$function[clear;where;person;by]
+  $call[discord.setVar;member;warnings;$list[];$call[whereFor;$get[where];$get[person]]]
+  $call[log;$format[🧹 <@{1}>'s warnings were cleared by <@{2}>.;$get[person];$get[by]]]
+$endfunction
+
+$-- Times a person out for some minutes and logs it (0 minutes ends a timeout).
+$function[timeout;where;person;minutes;reason;by]
+  $if[$get[reason] == nil]
+    $set[reason;no reason given]
+  $endif
+  $call[discord.timeout;$get[where];$get[person];$get[minutes];$get[reason]]
+  $if[$get[minutes] > 0]
+    $call[log;$format[🔇 <@{1}> was timed out for {2} minutes by <@{3}>: {4};$get[person];$get[minutes];$get[by];$get[reason]]]
+  $else
+    $call[log;$format[🔈 <@{1}>'s timeout was ended by <@{2}>.;$get[person];$get[by]]]
+  $endif
+$endfunction
+
+$-- Adds /warn, /warnings, /timeout and /clearwarnings, only for people who may time members out.
+$function[commands]
+  $set[on;yes]
+  $call[discord.slash;warn;Warn a member;member:user;reason:text?]
+  $call[discord.slash;warnings;A member's warnings;member:user]
+  $call[discord.slash;timeout;Time a member out (0 minutes ends it);member:user;minutes:whole;reason:text?]
+  $call[discord.slash;clearwarnings;Clear a member's warnings;member:user]
+$endfunction
+
+$function[say;cmd;text]
+  $call[discord.reply;$get[cmd];$table[content;$get[text];private;true]]
+$endfunction
+
+$on[discord.Slash;cmd]
+  $if[$get[on] == "yes"]
+    $if[$contains[$list[warn;warnings;timeout;clearwarnings];$get[cmd.name]]]
+      $if[$call[discord.can;$get[cmd];$get[settings.permission]]]
+        $let[who;$get[cmd.options.member]]
+        $let[by;$get[cmd.user.id]]
+        $if[$get[cmd.name] == "warn"]
+          $let[n;$call[warn;$get[cmd];$get[who];$get[cmd.options.reason];$get[by]]]
+          $call[say;$get[cmd];$format[<@{1}> was warned. They have {2} warning(s).;$get[who];$get[n]]]
+        $elseif[$get[cmd.name] == "warnings"]
+          $let[list;$call[warnings;$get[cmd];$get[who]]]
+          $if[$count[$get[list]] == 0]
+            $call[say;$get[cmd];$format[<@{1}> has no warnings.;$get[who]]]
+          $else
+            $let[lines;""]
+            $each[w;$get[list]]
+              $set[lines;$join[$get[lines];$format[• {1} (by <@{2}>, <t:{3}:d>);$get[w.reason];$get[w.by];$get[w.at]];\n]]
+            $endeach
+            $call[discord.reply;$get[cmd];$table[embed;$table[title;$format[{1} warning(s);$count[$get[list]]];description;$trim[$get[lines]];color;#f0b232];private;true]]
+          $endif
+        $elseif[$get[cmd.name] == "timeout"]
+          $call[timeout;$get[cmd];$get[who];$get[cmd.options.minutes];$get[cmd.options.reason];$get[by]]
+          $if[$get[cmd.options.minutes] > 0]
+            $call[say;$get[cmd];$format[<@{1}> is timed out for {2} minutes.;$get[who];$get[cmd.options.minutes]]]
+          $else
+            $call[say;$get[cmd];$format[<@{1}>'s timeout is over.;$get[who]]]
+          $endif
+        $else
+          $call[clear;$get[cmd];$get[who];$get[by]]
+          $call[say;$get[cmd];$format[<@{1}>'s warnings are cleared.;$get[who]]]
+        $endif
+      $else
+        $call[say;$get[cmd];Only moderators can use this.]
+      $endif
+    $endif
+  $endif
+$endon
+
+$-- 0.0.2: switched on for a project (Packages page in Najova IDE), moderation adds these
+$-- names to discord, so $use[discord] alone gives them, and takes its settings from the Packages page (DISCORD_MOD_*).
+$private[ev;fromEnv]
+$function[ev;what]
+  $let[c;$context]
+  $if[$type[$get[c]] != "table"]
+    $error[\$$get[what] works inside a \$slash, \$prefix or \$event block.]
+  $endif
+  $return[$get[c.event]]
+$endfunction
+$-- Warns a member (by id) in the server of the command or event, logs it and gives their number of warnings.
+$-- usage: $warnMember[person;reason]
+$function[warnMember;person;reason]
+  $let[e;$ev[warnMember]]
+  $return[$call[warn;$get[e];$text[$get[person]];$get[reason];$get[e.user.id]]]
+$endfunction
+$-- A member's warnings: a list of tables with reason, by and at.
+$-- usage: $warningsOf[person]
+$function[warningsOf;person]
+  $return[$call[warnings;$ev[warningsOf];$text[$get[person]]]]
+$endfunction
+$-- Clears a member's warnings and logs it.
+$-- usage: $clearWarnings[person]
+$function[clearWarnings;person]
+  $let[e;$ev[clearWarnings]]
+  $call[clear;$get[e];$text[$get[person]];$get[e.user.id]]
+$endfunction
+$-- Times a member out for some minutes and logs it (0 minutes ends a timeout).
+$-- usage: $timeoutMember[person;minutes;reason]
+$function[timeoutMember;person;minutes;reason]
+  $let[e;$ev[timeoutMember]]
+  $call[timeout;$get[e];$text[$get[person]];$number[$get[minutes]];$get[reason];$get[e.user.id]]
+$endfunction
+$-- A line in the log channel (when one is set).
+$-- usage: $modLog[text]
+$function[modLog;text]
+  $call[log;$get[text]]
+$endfunction
+
+$function[fromEnv;name;key]
+  $let[v;$env[$get[name]]]
+  $if[$get[v] != nil]
+    $if[$trim[$get[v]] != ""]
+      $let[n;$number[$trim[$get[v]]]]
+      $if[$get[key] == "log"]
+        $set[n;$trim[$get[v]]]
+      $endif
+      $if[$get[n] != nil]
+        $setProperty[$get[settings];$get[key];$get[n]]
+      $endif
+    $endif
+  $endif
+$endfunction
+$fromEnv[DISCORD_MOD_LOG;log]
+$fromEnv[DISCORD_MOD_TIMEOUT_AT;timeoutAt]
+$fromEnv[DISCORD_MOD_TIMEOUT_MINUTES;timeoutMinutes]
+$if[$lower[$text[$env[DISCORD_MOD_COMMANDS]]] == "yes"]
+  $call[commands]
+$endif
