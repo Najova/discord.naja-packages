@@ -1,0 +1,16 @@
+id: "discord/xp"
+name: "xp"
+title: "XP and levels"
+version: "0.1.0"
+description: "Levels from chatting: XP for messages, a level-up message, roles at levels and /rank."
+licence: "Apache-2.0"
+entry: "main.naja"
+najova: "1.0"
+workbench: true
+requires:
+  discord: ">=0.1.0"
+adds:
+> "xp"
+> "level"
+> "xpToNext"
+> "giveXp"

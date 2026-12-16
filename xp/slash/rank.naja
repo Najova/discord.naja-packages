@@ -1,0 +1,9 @@
+$use[discord;discord]
+$slash[rank;Your level, or another member's]
+$option[member;user;Whose level;optional]
+$let[who;$option[member]]
+$if[$get[who] == nil]
+  $set[who;$authorID]
+$endif
+$embedTitle[Level $level[$get[who]]]
+$embedText[<@$get[who]> has $xp[$get[who]] XP, $xpToNext[$get[who]] more for the next level.]

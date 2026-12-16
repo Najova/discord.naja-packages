@@ -1,0 +1,25 @@
+$use[discord;discord]
+$event[message]
+$-- XP for chatting: not for bots, not in direct messages, not for commands, and once per wait seconds.
+$onlyIf[$isBot == false]
+$onlyIf[$serverID != nil]
+$onlyIf[$startsWith[$message;$botPrefix] == false]
+$let[s;$botSetting[xp]]
+$if[$type[$get[s]] != "table"]
+  $set[s;$table[]]
+$endif
+$let[wait;60]
+$let[min;15]
+$let[max;25]
+$if[$get[s.wait] != nil]
+  $set[wait;$get[s.wait]]
+$endif
+$if[$get[s.min] != nil]
+  $set[min;$get[s.min]]
+$endif
+$if[$get[s.max] != nil]
+  $set[max;$get[s.max]]
+$endif
+$onlyIf[$now - $getMemberVar[xpAt] >= $get[wait]]
+$setMemberVar[xpAt;$now]
+$giveXp[$random[$get[min];$get[max]]]
