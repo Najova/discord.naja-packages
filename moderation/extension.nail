@@ -1,0 +1,16 @@
+id: "discord/moderation"
+name: "moderation"
+title: "Moderation"
+version: "0.1.0"
+description: "Warnings, timeouts and a log channel: /warn, /warnings, /clearwarnings and /timeout for moderators."
+licence: "Apache-2.0"
+entry: "main.naja"
+najova: "1.0"
+workbench: true
+requires:
+  discord: ">=0.1.0"
+adds:
+> "warn"
+> "warnings"
+> "clearWarnings"
+> "modLog"
