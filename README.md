@@ -2,6 +2,8 @@
 
 Packages for [discord.naja](https://github.com/Najova/discord.naja), the extension for writing Discord bots in [Najova](https://najova.com). Each folder here is one package with its own README and licence.
 
+**Status:** `xp` and `moderation` here are for Discord.naja 0.1, which is being tested and is not in `njim` yet. `canvas` and `nhs` are still the 0.0.7 versions.
+
 | Package | What it adds |
 |---|---|
 | `xp` | XP and levels from chatting, level-up messages, role rewards and a /rank command |
