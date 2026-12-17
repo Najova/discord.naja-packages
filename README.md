@@ -7,7 +7,7 @@ Packages for [discord.naja](https://github.com/Najova/discord.naja), the extensi
 | Package | What it adds |
 |---|---|
 | `xp` | XP and levels from chatting, level-up messages, role rewards and a /rank command |
-| `canvas` | Welcome and rank cards as pictures (run `npm install` in its folder first) |
+| `canvas` | Welcome and rank cards as pictures (for 0.0.7 only: it doesn't work with 0.1 yet) |
 
 ## Using a package
 
@@ -30,7 +30,13 @@ A package is a folder with an `extension.nail`, a `main.naja` and a README. `ext
 
 ## Checking
 
-`node check/packages.mjs` runs a bot with each package on a pretend Discord server, without touching the network. It needs Najova (`NAJOVA_EXE`, or `naja` on the PATH) and a copy of discord.naja next to this folder (or its path in `DISCORD_NAJA`).
+```
+NAJA=<a Workbench Build's naja.exe> node check/packages.mjs
+```
+
+This checks each package's `extension.nail` against its files, then runs bots with `xp` on a pretend Discord on your own computer. The real Discord is never reached. Without `NAJA` it uses the `naja` on your PATH, which has to be a Workbench Build.
+
+It needs a copy of [discord.naja](https://github.com/Najova/discord.naja) next to this folder (or its path in `DISCORD_NAJA`), with `npm install` run once in that copy's `check` folder. `canvas` is left out until it is written for 0.1.
 
 ## Licence
 

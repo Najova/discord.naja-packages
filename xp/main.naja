@@ -87,10 +87,13 @@ $function[giveXp;amount;userID]
   $let[words;$setting[announce;<@{user}> reached level {level}!]]
   $if[$get[words] != ""]
     $let[channel;$setting[channel;""]]
+    $set[words;$replace[$replace[$get[words];{user};$get[userID]];{level};$get[after]]]
+    $-- a message of its own in the set channel, so the command's answer stays where it was used
     $if[$get[channel] != ""]
-      $sendTo[$get[channel]]
+      $sendMessage[$get[channel];$get[words]]
+    $else
+      $say[$get[words]]
     $endif
-    $say[$replace[$replace[$get[words];{user};$get[userID]];{level};$get[after]]]
   $endif
   $let[rewards;$setting[rewards;nil]]
   $if[$type[$get[rewards]] == "table"]
