@@ -13,7 +13,7 @@ Packages for [discord.naja](https://github.com/Najova/discord.naja), the extensi
 
 ## Using a package
 
-Copy the package's folder into the `packages` folder of the discord extension, then switch it on in your project's `config.NAIL`:
+Copy the package's folder into a `packages` folder in your bot's project (so `packages/xp` is beside `config.NAIL`), then switch it on in `config.NAIL`:
 
 ```
 extensions:
@@ -22,13 +22,13 @@ extensions:
       xp: true
 ```
 
-With it switched on, `$use[discord]` is enough: the names the package adds (`$xpOf`, `$giveXp` and so on) work in every file of the bot. In Najova IDE you can do the same from Home > Packages, where each package's settings are too.
+With it switched on, the names the package adds (`$xp`, `$giveXp` and so on) work in every file of the bot, and its own commands and events load too. There is no `$use` line to write. In Najova IDE you can do the same from Home > Packages, where each package's settings are too.
 
 Two packages that add the same name can't both be on. The run stops and names both of them.
 
 ## Making your own
 
-A package is a folder with an `extension.json`, a `main.naja` and a README. The [discord.naja README](https://github.com/Najova/discord.naja#making-a-package) explains each file. The four packages here are small enough to copy from.
+A package is a folder with an `extension.nail`, a `main.naja` and a README. `extension.nail` gives its id, its version and the function names it adds. Slash commands go in a `slash` folder and events in an `events` folder. `xp` is small enough to copy from.
 
 ## Checking
 
