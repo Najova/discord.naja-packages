@@ -47,16 +47,22 @@ $function[levelOf;total]
 $endfunction
 
 $-- A member's XP in this server: the person using the command, or the user ID given.
+$-- usage: $xp
+$-- usage: $xp[userID]
 $function[xp;userID]
   $return[$getMemberVar[xp;$get[userID]]]
 $endfunction
 
 $-- A member's level in this server.
+$-- usage: $level
+$-- usage: $level[userID]
 $function[level;userID]
   $return[$levelOf[$xp[$get[userID]]]]
 $endfunction
 
 $-- How much more XP the member needs for the next level.
+$-- usage: $xpToNext
+$-- usage: $xpToNext[userID]
 $function[xpToNext;userID]
   $let[total;$xp[$get[userID]]]
   $let[level;$levelOf[$get[total]]]
@@ -70,6 +76,8 @@ $function[xpToNext;userID]
 $endfunction
 
 $-- Gives a member XP (below 0 takes it away). On a new level: the level-up message and any role for it.
+$-- usage: $giveXp[amount]
+$-- usage: $giveXp[amount;userID]
 $function[giveXp;amount;userID]
   $if[$get[userID] == nil || $get[userID] == ""]
     $set[userID;$authorID]
