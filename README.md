@@ -2,7 +2,7 @@
 
 Packages for [discord.naja](https://github.com/Najova/discord.naja), the extension for writing Discord bots in [Najova](https://najova.com). Each folder here is one package with its own README and licence.
 
-**Status:** `xp` here is for Discord.naja 0.1, which is being tested and is not in `njim` yet. `canvas` is still the 0.0.7 version. Moderation (/warn, /warnings, /timeout and /clearwarnings) is now part of Discord.naja itself.
+**Status:** `xp` is for Discord.naja 0.1: `njim i pack discord/xp` installs it. `canvas` is still the 0.0.7 version. Moderation (/warn, /warnings, /timeout and /clearwarnings) is now part of Discord.naja itself.
 
 | Package | What it adds |
 |---|---|
