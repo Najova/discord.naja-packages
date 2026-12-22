@@ -13,6 +13,10 @@
     "welcomeCard",
     "rankCard"
   ],
+  "needs": [
+    "settings:DISCORD_CANVAS_COLOUR",
+    "settings:DISCORD_CANVAS_BACKGROUND"
+  ],
   "ide": {
     "panel": "ide/panel.json"
   }
